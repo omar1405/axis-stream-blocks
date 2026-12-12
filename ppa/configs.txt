@@ -1,0 +1,12 @@
+# NAME TOP CLK_NS PARAMS (comma-separated NAME=VALUE, or - for the defaults)
+skid_w64          axis_register        2.0  DATA_W=64,MODE=2
+skid_w512         axis_register        2.0  DATA_W=512,MODE=2
+fifo_w8_d16       axis_fifo            2.0  DATA_W=8,DEPTH=16
+fifo_w64_d512     axis_fifo            2.5  DATA_W=64,DEPTH=512,OUT_REG=1
+fifo_w64_d4096    axis_fifo            2.5  DATA_W=64,DEPTH=4096,OUT_REG=1
+fifo_pkt_w64_d512 axis_fifo            2.5  DATA_W=64,DEPTH=512,OUT_REG=1,PACKET_MODE=1
+afifo_w32_d512    axis_async_fifo      2.5  DATA_W=32,DEPTH=512,OUT_REG=1
+wconv_8to3        axis_width_converter 2.5  S_BYTES=8,M_BYTES=3
+wconv_4to8        axis_width_converter 2.5  S_BYTES=4,M_BYTES=8
+ram_tdp_36x1024   ram_tdp              2.5  DATA_W=36,ADDR_W=10,BYTE_W=9,OUT_REG=1
+arbiter_k4_w64    axis_arbiter         2.5  DATA_W=64,PORTS=4,REG_MODE=2
