@@ -83,22 +83,26 @@ Cell names depend on the hierarchy and on synthesis settings, so check them in y
 <!-- PPA-TABLE:BEGIN -->
 | Config | Parameters | LUT | FF | BRAM | DSP | Fmax (MHz) | Dynamic power (mW) |
 |---|---|--:|--:|--:|--:|--:|--:|
-| `skid_w64` | DATA_W=64, MODE=2 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `skid_w512` | DATA_W=512, MODE=2 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `fifo_w8_d16` | DATA_W=8, DEPTH=16 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `fifo_w64_d512` | DATA_W=64, DEPTH=512, OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `fifo_w64_d4096` | DATA_W=64, DEPTH=4096, OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `fifo_pkt_w64_d512` | DATA_W=64, DEPTH=512, OUT_REG=1, PACKET_MODE=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `afifo_w32_d512` | DATA_W=32, DEPTH=512, OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `wconv_8to3` | S_BYTES=8, M_BYTES=3 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `wconv_4to8` | S_BYTES=4, M_BYTES=8 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `ram_tdp_36x1024` | DATA_W=36, ADDR_W=10, BYTE_W=9, OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `arbiter_k4_w64` | DATA_W=64, PORTS=4, REG_MODE=2 | n/a | n/a | n/a | n/a | n/a | n/a |
+| `skid_w64` | DATA_W=64, MODE=2 | 37 | 133 | 0 | 0 | 775 | 4 |
+| `skid_w512` | DATA_W=512, MODE=2 | 261 | 1,029 | 0 | 0 | 775 | 31 |
+| `fifo_w8_d16` | DATA_W=8, DEPTH=16 | 30 (8 as RAM) | 28 | 0 | 0 | 775 | 3 |
+| `fifo_w64_d512` | DATA_W=64, DEPTH=512, OUT_REG=1 | 41 | 35 | 1 | 0 | 637 | 13 |
+| `fifo_w64_d4096` | DATA_W=64, DEPTH=4096, OUT_REG=1 | 53 | 44 | 0 (+1 URAM) | 0 | 600 | 17 |
+| `fifo_pkt_w64_d512` | DATA_W=64, DEPTH=512, OUT_REG=1, PACKET_MODE=1 | 89 | 57 | 1 | 0 | 637 | 15 |
+| `afifo_w32_d512` | DATA_W=32, DEPTH=512, OUT_REG=1 | 90 | 103 | 0.5 | 0 | 653 | 9 |
+| `wconv_8to3` | S_BYTES=8, M_BYTES=3 | 359 | 151 | 0 | 0 | 500 | 38 |
+| `wconv_4to8` | S_BYTES=4, M_BYTES=8 | 603 | 186 | 0 | 0 | 433 | 61 |
+| `ram_tdp_36x1024` | DATA_W=36, ADDR_W=10, BYTE_W=9, OUT_REG=1 | 0 | 0 | 1 | 0 | 637 | 7 |
+| `arbiter_k4_w64` | DATA_W=64, PORTS=4, REG_MODE=2 | 210 | 142 | 0 | 0 | 659 | 7 |
 
-- **Vivado**: Vivado, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax = 1 / (clock period − WNS), capped by the clock pulse-width limit. BRAM counts RAMB36 tiles (a RAMB18 is 0.5).
+- **Vivado**: Vivado 2025.2, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax is the lowest of three limits: the worst logic path, 1 / (clock period − WNS); the minimum clock period of the cells used, from the pulse-width checks of the timing report (637 MHz for a RAMB36, 600 MHz for an UltraRAM); and the 775 MHz limit of the clock buffer (DS925, speed grade -2), which an out-of-context run does not contain. BRAM counts RAMB36 tiles (a RAMB18 is 0.5); UltraRAM blocks are listed beside it.
 - **Dynamic power** is Vivado's vectorless estimate at the constrained clock, so compare it between configurations, not against measurements.
 - n/a means the run is missing or failed. Raw tool reports are not committed; the parsed CSV files are in [`ppa/results/`](ppa/results/).
 <!-- PPA-TABLE:END -->
+
+![LUTs, flip-flops and Fmax per configuration](docs/img/ppa.png)
+
+All eleven configurations meet their clock constraint. The register slices and the 16-deep FIFO reach the 775 MHz clock-buffer limit of the device. The FIFOs and the RAM that use block RAM reach its minimum clock period (637 MHz), and the 4,096-deep FIFO, which Vivado maps to one UltraRAM, reaches 600 MHz for the same reason. The dual-clock FIFO was run with two 400 MHz clocks declared asynchronous and closes at 653 MHz. The width converters are the slowest blocks (433 and 500 MHz): in each clock they can append one input beat to the byte buffer and remove one output beat.
 
 For `afifo_w32_d512` and `ram_tdp_36x1024` both clocks have the period of the run and are declared asynchronous to each other, so the result is the slower of the two sides and the paths between the clocks are not timed.
 
