@@ -76,9 +76,11 @@ module tb_ram_sdp;
     function [DATA_W-1:0] rand_word;
         input integer dummy;
         integer j;
+        reg [DATA_W+31:0] bits;     // room for the last 32-bit draw
         begin
             for (j = 0; j < DATA_W; j = j + 32)
-                rand_word[j +: 32] = $random(seed);
+                bits[j +: 32] = $random(seed);
+            rand_word = bits[DATA_W-1:0];
         end
     endfunction
 
