@@ -56,8 +56,11 @@ module ram_tdp #(
 
     localparam NB = DATA_W / BYTE_W;
 
+    // Both ports write this array, each on its own clock.
+    /* verilator lint_off MULTIDRIVEN */
     (* ram_style = RAM_STYLE *)
     reg [DATA_W-1:0] mem [0:(1 << ADDR_W) - 1];
+    /* verilator lint_on MULTIDRIVEN */
 
     generate
         if (INIT_FILE != "") begin : g_init
